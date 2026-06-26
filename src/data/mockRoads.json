@@ -1,0 +1,93 @@
+[
+  {
+    "id": "nh-44-hyd",
+    "name": "NH-44 Hyderabad Bypass",
+    "type": "National Highway (NHAI)",
+    "coordinates": { "lat": 17.4485, "lng": 78.3842 },
+    "radius": 1500,
+    "budget": {
+      "sanctioned": 1200000000,
+      "spent": 1150000000
+    },
+    "contractor": {
+      "name": "MegaCorp Infra",
+      "lastRelayingDate": "November 2020",
+      "defectLiabilityPeriod": "Expired (Nov 2023)",
+      "isActiveDLP": false,
+      "warrantyEnd": "Nov 2023"
+    },
+    "authority": {
+      "name": "Dr. A. S. Prasada Rao",
+      "designation": "NHAI Regional Director",
+      "email": "rd.hyd.bypass@nhai.org",
+      "phone": "+91 40 2300 4455",
+      "office": "Regional Office, NHAI Colony, Hyderabad"
+    },
+    "issues": [
+      "Severe structural pothole craters near Gachibowli flyover exit",
+      "Asphalt raveling and continuous longitudinal cracks along Lane 2",
+      "Faded retroreflective thermoplastic markings leading to high risk at night",
+      "Blocked storm-water drain pipes causing heavy water-ponding during rains"
+    ]
+  },
+  {
+    "id": "sh-1-jh",
+    "name": "SH-1 Jubilee Hills",
+    "type": "State Highway (PWD)",
+    "coordinates": { "lat": 17.4320, "lng": 78.4075 },
+    "radius": 1000,
+    "budget": {
+      "sanctioned": 450000000,
+      "spent": 440000000
+    },
+    "contractor": {
+      "name": "City Roads Ltd",
+      "lastRelayingDate": "November 2024",
+      "defectLiabilityPeriod": "Active (6 Months Left)",
+      "isActiveDLP": true,
+      "warrantyEnd": "November 2026"
+    },
+    "authority": {
+      "name": "Er. K. Venugopal",
+      "designation": "PWD Executive Engineer",
+      "email": "ee.pwd.zone4@telangana.gov.in",
+      "phone": "+91 40 2475 8899",
+      "office": "PWD Central Office Complex, Jubilee Hills Division"
+    },
+    "issues": [
+      "Significant surface depression and rutting at Road No. 36 Junction",
+      "Exposed sub-base aggregates due to heavy vehicle friction",
+      "Unsecured trench excavations by municipal sewer contractors"
+    ]
+  },
+  {
+    "id": "mdr-12",
+    "name": "Major District Road 12",
+    "type": "Major District Road (MDR)",
+    "coordinates": { "lat": 17.4215, "lng": 78.4350 },
+    "radius": 800,
+    "budget": {
+      "sanctioned": 120000000,
+      "spent": 60000000
+    },
+    "contractor": {
+      "name": "Local Works Ltd",
+      "lastRelayingDate": "May 2025",
+      "defectLiabilityPeriod": "Active (24 Months Left)",
+      "isActiveDLP": true,
+      "warrantyEnd": "May 2027"
+    },
+    "authority": {
+      "name": "Shri M. Rajashekar",
+      "designation": "Zonal Municipal Commissioner",
+      "email": "zonalcomm.central@ghmc.gov.in",
+      "phone": "+91 40 2322 5397",
+      "office": "GHMC Central Zone Circle Office, Khairatabad"
+    },
+    "issues": [
+      "Alligator cracking expanding across a 200m residential stretch",
+      "Crumbling unpaved side shoulders causing vehicles to drift dangerously",
+      "Absence of safety traffic calming humps near local school zone"
+    ]
+  }
+]

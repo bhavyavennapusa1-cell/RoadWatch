@@ -1,0 +1,92 @@
+[
+  {
+    "id": 1,
+    "name": "NH-44 Hyderabad Bypass",
+    "class": "National Highway",
+    "authority": {
+      "designation": "NHAI Regional Project Director",
+      "email": "hyd.pd@nhai.gov.in"
+    },
+    "contractor": "MegaCorp Infrastructure Ltd.",
+    "budget": {
+      "sanctioned": 1200000000,
+      "spent": 1150000000
+    },
+    "timestamps": {
+      "constructed": 2022,
+      "lastRepair": "October 2025"
+    },
+    "dlp": {
+      "period": "Expired (Warranty ended Nov 2025)",
+      "isActive": false,
+      "status": "PUBLIC FUNDING EXPOSED"
+    },
+    "source": "MoRTH e-Procurement Portal",
+    "legalPenalty": "Section 198A MV Act: Up to ₹1 Lakh penalty per day for design non-compliance.",
+    "issues": [
+      "Severe longitudinal cracking along the elevated fast lanes.",
+      "Structural failure at expansion joints of the main bypass flyover.",
+      "Water drainage blockages causing extensive flooding during monsoon spells."
+    ]
+  },
+  {
+    "id": 2,
+    "name": "SH-1 Jubilee Hills Link",
+    "class": "State Highway",
+    "authority": {
+      "designation": "PWD Executive Engineer",
+      "email": "ee.hyd@pwd.telangana.gov.in"
+    },
+    "contractor": "City Roads & Traffic Lines Ltd.",
+    "budget": {
+      "sanctioned": 450000000,
+      "spent": 410000000
+    },
+    "timestamps": {
+      "constructed": 2024,
+      "lastRepair": "December 2025"
+    },
+    "dlp": {
+      "period": "Active (6 Months Remaining)",
+      "isActive": true,
+      "status": "CONTRACTOR LIABLE FOR ALL REPAIRS"
+    },
+    "source": "Telangana PWD Tender Circular",
+    "legalPenalty": "PWD Contract Clause 14: Automated 10% contract value forfeiture for unaddressed structural distress.",
+    "issues": [
+      "Extensive alligator potholes emerging in high-traffic sections.",
+      "Crumbling asphalt road shoulders near metro pillar foundations.",
+      "Retroreflective street paint fade leading to poor night navigation."
+    ]
+  },
+  {
+    "id": 3,
+    "name": "MDR-12 Tech Corridor Road",
+    "class": "Major District Road",
+    "authority": {
+      "designation": "Zonal Municipal Commissioner",
+      "email": "zonal.comm@ghmc.gov.in"
+    },
+    "contractor": "Local Works Urban Infra Pvt Ltd.",
+    "budget": {
+      "sanctioned": 120000000,
+      "spent": 60000000
+    },
+    "timestamps": {
+      "constructed": 2025,
+      "lastRepair": "Never Repaired (New Asset Class)"
+    },
+    "dlp": {
+      "period": "Active (24 Months Remaining)",
+      "isActive": true,
+      "status": "CONTRACTOR LIABLE FOR ALL REPAIRS"
+    },
+    "source": "GHMC Municipal Infrastructure Fund",
+    "legalPenalty": "GHMC Act Section 302: Summary engineering prosecution and immediate contractor blacklisting.",
+    "issues": [
+      "Open utility sewer trench cutting without restoration or warning barriers.",
+      "Edge ravelling along residential borders due to heavy machinery hauling.",
+      "Inadequate layout slope resulting in standing puddles and mosquito breeding."
+    ]
+  }
+]
