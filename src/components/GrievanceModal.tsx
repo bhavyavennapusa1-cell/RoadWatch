@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { FileText, X, ShieldAlert, CheckCircle, Fingerprint } from 'lucide-react';
+import type { RegionConfig, RegionRoad } from '../App';
 
 interface RoadData {
   id: number;
@@ -34,6 +35,13 @@ interface GrievanceModalProps {
   onClose: () => void;
   onDispatchSuccess: (txHash: string, authorityEmail: string) => void;
   theme: 'light' | 'dark';
+  sys: RegionConfig;
+  /** Display name of the currently active road from sys.roads (or resolvedRoad.name for APAC) */
+  activeRoadName: string;
+  /** Road type/class label from sys.roads (or resolvedRoad.class for APAC) */
+  activeRoadType: string;
+  /** Full RegionRoad entry carrying per-road profile and financial fields */
+  activeRoadEntry: RegionRoad | undefined;
 }
 
 const GRIEVANCE_REASONS = [
@@ -54,7 +62,11 @@ export const GrievanceModal: React.FC<GrievanceModalProps> = ({
   isOpen,
   onClose,
   onDispatchSuccess,
-  theme
+  theme,
+  sys,
+  activeRoadName,
+  activeRoadType,
+  activeRoadEntry
 }) => {
   const [complainantName, setComplainantName] = useState('');
   const [complaintDetails, setComplaintDetails] = useState('');
@@ -65,48 +77,102 @@ export const GrievanceModal: React.FC<GrievanceModalProps> = ({
   const [isScanningBiometrics, setIsScanningBiometrics] = useState(false);
   const isDark = theme === 'dark';
 
-  if (!isOpen || !road) return null;
+  // ── Synthetic stub for non-APAC regions (mirrors AccountabilityMatrix logic) ──
+  // The backend DB only holds APAC data, so `road` is null for all other regions.
+  // Build a fully-typed RoadData stub from activeRoadEntry so every road.* reference
+  // in the letter template and dispatch handler resolves without errors.
+  const isApacDenom = sys.denom === 'CR';
+  const denomDivisor = isApacDenom ? 10_000_000 : 1_000_000;
+
+  const roadSanctioned = activeRoadEntry?.sanctionedFunds   ?? 45.0;
+  const roadSpent      = activeRoadEntry?.capitalExpenditure ?? 41.0;
+  const roadRunway     = activeRoadEntry?.remainingRunway    ?? (roadSanctioned - roadSpent);
+  const warrantyMonths = activeRoadEntry?.warrantyMonthsRemaining ?? (roadRunway >= 0 ? 18 : 0);
+
+  const syntheticRoad: RoadData = {
+    id: 0,
+    name: activeRoadName,
+    class: activeRoadType,
+    authority: { designation: sys.admin, email: sys.adminEmail },
+    contractor: activeRoadEntry?.contractorName ?? `${sys.locale} Consortium - Primary Civil Works Agency`,
+    budget: {
+      sanctioned: Math.round(roadSanctioned * denomDivisor),
+      spent:      Math.round(Math.abs(roadSpent) * denomDivisor) * (roadSpent < 0 ? -1 : 1),
+    },
+    timestamps: {
+      constructed: activeRoadEntry?.constructionYear ?? 2022,
+      lastRepair:  activeRoadEntry?.lastRepair       ?? 'March 2025',
+    },
+    dlp: {
+      period:   warrantyMonths <= 0 ? 'Expired (Warranty Ended)' : `Active (${warrantyMonths} Months Remaining)`,
+      isActive: warrantyMonths > 0,
+      status:   warrantyMonths <= 0 ? 'PUBLIC FUNDING EXPOSED' : 'CONTRACTOR LIABLE FOR ALL REPAIRS',
+    },
+    source: sys.label,
+    legalPenalty: `${sys.label}: Automated 10% contract value forfeiture for unaddressed structural distress within 48-hour compliance window.`,
+    issues: [
+      'Surface-layer cracking detected along primary carriageway.',
+      'Drainage infrastructure requires urgent maintenance inspection.',
+      'Retroreflective road markings below minimum luminosity threshold.',
+    ],
+  };
+
+  // Show the modal only when it is open AND a road is actually selected.
+  // For non-APAC regions `road` is always null — use activeRoadName as the signal.
+  const hasGlobalSelection = !road && activeRoadName && activeRoadName !== 'Unknown Asset';
+  if (!isOpen || (!road && !hasGlobalSelection)) return null;
+
+  // Resolve: live APAC DB object OR synthetic global stub.
+  const resolvedRoad: RoadData = road ?? syntheticRoad;
+
+  // ── Region-aware helpers ────────────────────────────────────────────────
+  // APAC uses Crore units (÷1e7) with en-IN locale; all other jurisdictions
+  // use Millions (÷1e6) with en-US locale for clean international formatting.
+  const isApac = sys.denom === 'CR';
+  const reportLocale = isApac ? 'en-IN' : 'en-US';
+  const divisor     = isApac ? 10_000_000 : 1_000_000;
 
   // Render dynamic pre-filled grievance draft letter
-  const dateStr = new Date().toLocaleDateString('en-IN', {
+  const dateStr = new Date().toLocaleDateString(reportLocale, {
     day: 'numeric',
     month: 'long',
     year: 'numeric'
   });
 
-  const sanctionedCr = (road.budget.sanctioned / 10000000).toFixed(2);
-  const spentCr = (road.budget.spent / 10000000).toFixed(2);
-  const utilization = ((road.budget.spent / road.budget.sanctioned) * 100).toFixed(1);
+  const fmtBudget = (raw: number) =>
+    `${sys.currency}${(raw / divisor).toFixed(2)} ${sys.denom} (${sys.currency}${raw.toLocaleString(reportLocale)})`;
+
+  const utilization = ((resolvedRoad.budget.spent / resolvedRoad.budget.sanctioned) * 100).toFixed(1);
 
   const prefilledLetter = `To,
-The ${road.authority.designation},
+The ${sys.admin},
 Public Infrastructure Regulatory Department.
-Office Routing Email: ${road.authority.email}
+Office Routing Email: ${sys.adminEmail}
 
 Date: ${dateStr}
 
-SUBJECT: Formal Notice of Public Infrastructure Defect & Contract Audit: ${road.name}
+SUBJECT: Formal Notice of Public Infrastructure Defect & Contract Audit: ${activeRoadName}
 
 Respected Sir/Madam,
 
-This is a formal grievance regarding the critical quality lapses detected on the designated road segment: "${road.name}" (Type: ${road.class}), currently listed under the primary administration of your regional division.
+This is a formal grievance regarding the critical quality lapses detected on the designated road segment: "${activeRoadName}" (Type: ${activeRoadType}), currently listed under the primary administration of your regional division.
 
-A compliance evaluation reveals the following verified structural and safety issues:
-${road.issues.map((issue, idx) => `  ${idx + 1}. ${issue}`).join('\n')}
+A compliance evaluation reveals the following verified structural and safety issues on this asset corridor.
+${resolvedRoad.issues.map((issue, idx) => `  ${idx + 1}. ${issue}`).join('\n')}
 
 Grounds for Action: The petitioner formally registers this governance grievance under the strict administrative category of ${selectedReason}, demanding an immediate engineering forensic audit, structural verification, and prompt liability enforcement penalties against the designated primary contracting agency.
 
 CONTRACT & CONTRACTOR FILE AUDIT:
-- Primary Contractor: ${road.contractor}
-- Construction Year: ${road.timestamps.constructed} | Last Major Maintenance: ${road.timestamps.lastRepair}
-- Defect Liability Warranty Status: ${road.dlp.period} (${road.dlp.status})
+- Primary Contractor: ${resolvedRoad.contractor}
+- Construction Year: ${resolvedRoad.timestamps.constructed} | Last Major Maintenance: ${resolvedRoad.timestamps.lastRepair}
+- Defect Liability Warranty Status: ${resolvedRoad.dlp.period} (${resolvedRoad.dlp.status})
 
 FINANCIAL CAPITAL ALLOCATION:
-- Sanctioned Budget: ₹${sanctionedCr} Crores (₹${road.budget.sanctioned.toLocaleString('en-IN')})
-- Actual Spent Budget: ₹${spentCr} Crores (₹${road.budget.spent.toLocaleString('en-IN')})
+- Sanctioned Budget: ${fmtBudget(resolvedRoad.budget.sanctioned)}
+- Actual Spent Budget: ${fmtBudget(resolvedRoad.budget.spent)}
 - Utilization efficiency: ${utilization}%
 
-Under statutory compliance regulations: "${road.legalPenalty}" we demand immediate inspection and restoration under standard DLP terms. Failure to act will result in escalation to the central technical audit committee.
+Under statutory compliance regulations: "${sys.label}: Automated 10% contract value forfeiture for unaddressed structural distress." We demand immediate inspection and restoration under standard framework terms. Failure to act will result in escalation to the central technical audit committee.
 
 Sincerely,
 ${complainantName || '[Signee Name]'}
@@ -144,7 +210,7 @@ Citizen Auditor / Public Safety Inspector
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          roadId: road.id,
+          roadId: resolvedRoad.id,
           signature: signatureDataUrl,
           complainantName,
           complaintDetails: complaintDetails || prefilledLetter
@@ -157,7 +223,7 @@ Citizen Auditor / Public Safety Inspector
 
       const data = await response.json();
       if (data.success) {
-        onDispatchSuccess(data.transactionHash, road.authority.email);
+        onDispatchSuccess(data.transactionHash, resolvedRoad.authority.email);
         onClose();
         // Clear forms
         setComplainantName('');

@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, X, AlertTriangle, FileText, Cpu } from 'lucide-react';
 import { AIInput } from './ui/ai-input';
+import type { RegionConfig } from '../App';
 
 interface RoadData {
   id: number;
@@ -42,6 +43,11 @@ interface ChatSheetDrawerProps {
   isOffline: boolean;
   onGenerateGrievance: () => void;
   theme: 'light' | 'dark';
+  sys: RegionConfig;
+  /** Display name of the currently active road from sys.roads (or road.name for APAC) */
+  activeRoadName: string;
+  /** Road type/class label from sys.roads (or road.class for APAC) */
+  activeRoadType: string;
 }
 
 const ACTION_CHIPS = [
@@ -51,7 +57,7 @@ const ACTION_CHIPS = [
   "View Legal Liability Rules"
 ];
 
-export const ChatSheetDrawer: React.FC<ChatSheetDrawerProps> = ({ road, isOffline, onGenerateGrievance, theme }) => {
+export const ChatSheetDrawer: React.FC<ChatSheetDrawerProps> = ({ road, isOffline, onGenerateGrievance, theme, sys, activeRoadName, activeRoadType }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const feedEndRef = useRef<HTMLDivElement>(null);
@@ -62,14 +68,20 @@ export const ChatSheetDrawer: React.FC<ChatSheetDrawerProps> = ({ road, isOfflin
     feedEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
-  // Welcome message when road segment changes
+  // Welcome message when road segment, region, or active road name changes.
+  // Dependency array includes activeRoadName, activeRoadType, and sys.label so
+  // the bubble re-fires for non-APAC regions where `road` is always null and
+  // would otherwise never trigger a re-render on dropdown / region switches.
   useEffect(() => {
-    if (road) {
+    // Fire the "radar locked" branch whenever a meaningful road name is resolved —
+    // covers both the live APAC DB object and the synthetic global stub path.
+    const hasActiveSegment = road !== null || (activeRoadName && activeRoadName !== 'Unknown Asset');
+    if (hasActiveSegment) {
       setMessages([
         {
           id: 'welcome',
           sender: 'agent',
-          text: `Radar Locked! Matched active segment: **${road.name}** (${road.class}). Auditing contractor compliance files. Ask me anything!`,
+          text: `Radar Locked! Matched active segment: **${activeRoadName}** (${activeRoadType}). Auditing contractor files under ${sys.label} directives. Ask me anything!`,
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         }
       ]);
@@ -83,7 +95,7 @@ export const ChatSheetDrawer: React.FC<ChatSheetDrawerProps> = ({ road, isOfflin
         }
       ]);
     }
-  }, [road]);
+  }, [road, activeRoadName, activeRoadType, sys.label]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pushMessage = (sender: 'user' | 'agent', rawText: string) => {
     let text = rawText;
@@ -274,10 +286,10 @@ export const ChatSheetDrawer: React.FC<ChatSheetDrawerProps> = ({ road, isOfflin
                   isDark ? 'bg-slate-950 border-slate-800/80' : 'bg-slate-100 border-slate-200'
                 }`}>
                   <div className="min-w-0">
-                    <p className={`text-[10px] font-bold uppercase truncate ${textPrimary}`}>{road.name}</p>
+                    <p className={`text-[10px] font-bold uppercase truncate ${textPrimary}`}>{activeRoadName.toUpperCase()}</p>
                     <p className={`text-[9px] uppercase tracking-wider font-mono font-bold ${
                       isDark ? 'text-emerald-400' : 'text-emerald-600'
-                    }`}>PETITION DRAFT READY</p>
+                    }`}>{sys.label.toUpperCase()} COMPLIANCE ACTIVE</p>
                   </div>
                   <button
                     onClick={onGenerateGrievance}

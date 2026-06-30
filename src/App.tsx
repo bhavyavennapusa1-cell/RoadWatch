@@ -8,6 +8,75 @@ import { GrievanceModal } from './components/GrievanceModal';
 import { Layers, ShieldCheck, Wifi, WifiOff, RefreshCw, AlertTriangle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
+// ─── GLOBAL SOVEREIGN JURISDICTION FRAMEWORK ────────────────────────────────
+export type RegionKey = 'APAC' | 'AMER' | 'EMEA' | 'GLOBAL';
+
+export interface RegionRoad {
+  id: string;
+  name: string;
+  type: string;
+  /** Sanctioned capital budget in the region's native denomination unit (CR or M) */
+  sanctionedFunds: number;
+  /** Capital expenditure spent in the region's native denomination unit */
+  capitalExpenditure: number;
+  /** Remaining capital runway (sanctioned - spent) in the region's native denomination unit */
+  remainingRunway: number;
+  /** Primary contracting agency for this road segment */
+  contractorName: string;
+  /** Year of original construction */
+  constructionYear: number;
+  /** Date string of the last major maintenance event */
+  lastRepair: string;
+  /** Months remaining in the Defect Liability Period (0 = expired) */
+  warrantyMonthsRemaining: number;
+}
+
+export interface RegionConfig {
+  currency: string;
+  denom: string;
+  label: string;
+  admin: string;
+  adminEmail: string;
+  locale: string;
+  roads: RegionRoad[];
+}
+
+export const regionConfig: Record<RegionKey, RegionConfig> = {
+  APAC: {
+    currency: '₹', denom: 'CR', label: 'PWD Contract Clause 14', admin: 'PWD Executive Engineer', adminEmail: 'ee.hyd@pwd.telangana.gov.in', locale: 'Asia-Pacific Ledger',
+    roads: [
+      { id: 'sh1',   name: 'SH-1 Jubilee Hills Link',    type: 'State Highway',       sanctionedFunds: 45.0,  capitalExpenditure: 41.0,  remainingRunway: 4.0,   contractorName: 'Megha Engineering & Infra Ltd.',       constructionYear: 2021, lastRepair: 'November 2024',  warrantyMonthsRemaining: 14 },
+      { id: 'nh44',  name: 'NH-44 Hyderabad Bypass',      type: 'National Highway',     sanctionedFunds: 120.0, capitalExpenditure: 115.0, remainingRunway: 5.0,   contractorName: 'L&T Construction (Roads Division)',    constructionYear: 2019, lastRepair: 'April 2025',     warrantyMonthsRemaining: 8  },
+      { id: 'mdr12', name: 'MDR-12 Tech Corridor Road',   type: 'Major District Road',  sanctionedFunds: 12.0,  capitalExpenditure: 6.0,   remainingRunway: 6.0,   contractorName: 'IVRCL Infrastructure & Projects Ltd.', constructionYear: 2023, lastRepair: 'January 2025',   warrantyMonthsRemaining: 22 },
+    ],
+  },
+  AMER: {
+    currency: '$', denom: 'M', label: 'DOT Section 404 Standard', admin: 'DOT Regional Director', adminEmail: 'regional.director@dot.gov', locale: 'Americas Sovereign Ledger',
+    roads: [
+      { id: 'i95',   name: 'I-95 Northeast Corridor Link',      type: 'Interstate',       sanctionedFunds: 85.0,  capitalExpenditure: 78.2,  remainingRunway: 6.8,  contractorName: 'Walsh Construction Co. (DOT Division)',    constructionYear: 2018, lastRepair: 'March 2025',     warrantyMonthsRemaining: 11 },
+      { id: 'us101', name: 'US-101 Pacific Coast Highway',       type: 'Federal Highway',  sanctionedFunds: 45.0,  capitalExpenditure: 41.0,  remainingRunway: 4.0,  contractorName: 'Granite Construction Company',             constructionYear: 2020, lastRepair: 'September 2024', warrantyMonthsRemaining: 6  },
+      { id: 'sr27',  name: 'SR-27 Sunset Boulevard Segment',     type: 'State Route',      sanctionedFunds: 22.5,  capitalExpenditure: 24.1,  remainingRunway: -1.6, contractorName: 'Caltrans District 7 Maintenance Corp.',   constructionYear: 2016, lastRepair: 'October 2023',   warrantyMonthsRemaining: 0  },
+    ],
+  },
+  EMEA: {
+    currency: '€', denom: 'M', label: 'EU Infra Directive / DfT Sch7', admin: 'Ministry of Transport Inspector', adminEmail: 'inspector@dft.gov.uk', locale: 'Euro/Mideast/Africa Ledger',
+    roads: [
+      { id: 'm25',  name: 'M25 London Orbital Sector',        type: 'Motorway',       sanctionedFunds: 120.0, capitalExpenditure: 108.5, remainingRunway: 11.5, contractorName: 'Highways England - National Motorway Contract',   constructionYear: 2017, lastRepair: 'February 2025',  warrantyMonthsRemaining: 18 },
+      { id: 'a1',   name: 'A1 Autoroute du Nord Segment',     type: 'Autoroute',      sanctionedFunds: 63.0,  capitalExpenditure: 59.4,  remainingRunway: 3.6,  contractorName: 'VINCI Construction Grands Projets',               constructionYear: 2020, lastRepair: 'June 2025',      warrantyMonthsRemaining: 9  },
+      { id: 'b500', name: 'B500 Black Forest High Road',       type: 'Bundesstraße',   sanctionedFunds: 31.0,  capitalExpenditure: 28.7,  remainingRunway: 2.3,  contractorName: 'STRABAG SE (Baden-Wuerttemberg Division)',        constructionYear: 2022, lastRepair: 'August 2024',    warrantyMonthsRemaining: 24 },
+    ],
+  },
+  GLOBAL: {
+    currency: 'USD ', denom: 'M', label: 'World Bank Framework 2.1', admin: 'International Procurement Director', adminEmail: 'procurement@worldbank.org', locale: 'Global/UN-Habitat Framework',
+    roads: [
+      { id: 'panam', name: 'Pan-American Highway Sector 4',    type: 'Transcontinental Corridor',  sanctionedFunds: 210.0, capitalExpenditure: 187.3, remainingRunway: 22.7, contractorName: 'Inter-American Development Bank Consortium',  constructionYear: 2015, lastRepair: 'December 2024',  warrantyMonthsRemaining: 16 },
+      { id: 'ah2',   name: 'AH-2 Asian Highway Interlink',     type: 'International Highway',       sanctionedFunds: 95.0,  capitalExpenditure: 91.2,  remainingRunway: 3.8,  contractorName: 'UNESCAP Asia-Pacific Infra Alliance',        constructionYear: 2019, lastRepair: 'May 2025',       warrantyMonthsRemaining: 5  },
+      { id: 'tah1',  name: 'TAH-1 Trans-African Highway Node', type: 'Global Trade Route',          sanctionedFunds: 155.0, capitalExpenditure: 142.6, remainingRunway: 12.4, contractorName: 'African Development Bank - Works Division', constructionYear: 2018, lastRepair: 'January 2025',   warrantyMonthsRemaining: 13 },
+    ],
+  },
+};
+// ────────────────────────────────────────────────────────────────────────────
+
 interface RoadData {
   id: number;
   name: string;
@@ -134,7 +203,30 @@ function App() {
   const [selectedRoadId, setSelectedRoadId] = useState<number | null>(null);
   const [isOffline, setIsOffline] = useState(false);
   const [theme, setTheme] = useState<'light' | 'dark'>('dark');
-  
+
+  // ── Sovereign Jurisdiction Region State ──────────────────────────────────
+  const [globalRegion, setGlobalRegion] = useState<RegionKey>('APAC');
+  const sys: RegionConfig = regionConfig[globalRegion];
+
+  // String-keyed active road for the region-aware manual selector.
+  // Initialised to the first road of the default APAC region.
+  const [activeRoadId, setActiveRoadId] = useState<string>(regionConfig['APAC'].roads[0].id);
+
+  // Whenever the region changes, safely reset to the first road of the new list.
+  // For APAC, also mirror the numeric selectedRoadId so the live DB record loads.
+  useEffect(() => {
+    const firstRoad = sys.roads[0];
+    setActiveRoadId(firstRoad.id);
+    // Mirror APAC road IDs into the numeric DB key so backend data loads correctly.
+    const apacMap: Record<string, number> = { sh1: 2, nh44: 1, mdr12: 3 };
+    if (globalRegion === 'APAC' && apacMap[firstRoad.id] !== undefined) {
+      setSelectedRoadId(apacMap[firstRoad.id]);
+    } else {
+      setSelectedRoadId(null);
+    }
+  }, [globalRegion]); // eslint-disable-line react-hooks/exhaustive-deps
+  // ─────────────────────────────────────────────────────────────────────────
+
   // Dual-mode Location Presets
   const [locationMode, setLocationMode] = useState<'gps' | 'manual'>('gps');
   const [isScanning, setIsScanning] = useState(false);
@@ -145,11 +237,15 @@ function App() {
   const [showAuroraDemo, setShowAuroraDemo] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
+  /** Dynamic status label shown inside the verifying spinner */
+  const [authStatusMsg, setAuthStatusMsg] = useState('Verifying cryptographic credentials...');
+  /** Controlled value for the global-region email auth input */
+  const [globalAuthEmail, setGlobalAuthEmail] = useState('');
   const [tickerIndex, setTickerIndex] = useState(0);
 
   const tickerMessages = [
     "🟢 [LOG] 2 mins ago: Cryptographic grievance petition securely dispatched to NHAI Project Director via API endpoint.",
-    "🟢 [LOG] 7 mins ago: Automated DLP Contract Clause 14 penalty assessment triggered for SH-1 Jubilee Hills Link.",
+    `🟢 [LOG] 7 mins ago: Automated DLP ${sys.label} Compliance Enforcement penalty assessment triggered for SH-1 Jubilee Hills Link.`,
     "🟢 [LOG] 15 mins ago: New multi-modal smartphone asset distress image upload received and cached from geofenced coordinates."
   ];
 
@@ -195,13 +291,114 @@ function App() {
     }, 1000);
   };
 
-  const handleManualSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    setSelectedRoadId(parseInt(e.target.value));
+  // Region-aware road selection handler for the manual dropdown.
+  // Atomically updates the string-keyed road ID, mirrors the numeric DB key for
+  // APAC backend lookups, and logs the resolved name/type for diagnostic clarity.
+  const handleRoadSelectionChange = (roadId: string) => {
+    setActiveRoadId(roadId);
+
+    // Resolve the display name and type from the active region road list.
+    const entry = sys.roads.find(r => r.id === roadId);
+    const resolvedName = entry?.name ?? 'Unknown Asset';
+    const resolvedType = entry?.type ?? 'Unknown Classification';
+    console.log(`[RoadWatch] Road selection: ${resolvedName} (${resolvedType}) [id=${roadId}, region=${globalRegion}]`);
+
+    // Mirror into numeric selectedRoadId only for APAC (backend-matched data).
+    const apacMap: Record<string, number> = { sh1: 2, nh44: 1, mdr12: 3 };
+    if (globalRegion === 'APAC' && apacMap[roadId] !== undefined) {
+      setSelectedRoadId(apacMap[roadId]);
+    } else {
+      // Non-APAC regions have no backend record; clear the numeric key so the
+      // synthetic stub path in AccountabilityMatrix activates correctly.
+      setSelectedRoadId(null);
+    }
   };
 
   const toggleOfflineMode = () => {
     setIsOffline(prev => !prev);
   };
+
+  // ── Logout workflow ─────────────────────────────────────────────────
+  const handleLogoutWorkflow = () => {
+    // Clear persistent local caches, session states, and active flags safely
+    localStorage.removeItem('auth_token');
+    sessionStorage.clear();
+    // Reset reactive state hooks back to default secure portal baselines
+    setIsAuthenticated(false);
+    setGlobalRegion('APAC');
+    setActiveRoadId('sh1');
+    setSelectedRoadId(2);
+    setLocationMode('gps');
+    setIsGrievanceOpen(false);
+    setSuccessReceipt(null);
+    console.log('[SYSTEM] User configuration cleared. Routing to secure entry framework landing box.');
+  };
+
+  // ── Conditional auth flow initiator (login card) ───────────────────────
+  const handleAuthenticationVerify = (method: 'digilocker' | 'global_biometrics' | 'global_email') => {
+
+    // ── APAC: DigiLocker / Passkey fast-path ────────────────────────────
+    if (method === 'digilocker') {
+      setAuthStatusMsg('Verifying cryptographic credentials...');
+      setIsVerifying(true);
+      setTimeout(() => {
+        setIsVerifying(false);
+        setIsAuthenticated(true);
+      }, 500);
+      return;
+    }
+
+    // ── GLOBAL: Hardware biometrics simulation ─────────────────────────
+    if (method === 'global_biometrics') {
+      // Show native WebAuthn-style prompt to simulate secure enclave handshake
+      window.alert(
+        '\ud83e\uddec RoadWatch WebAuthn Gateway: Synchronizing with device secure enclave...\n\nPlease scan your fingerprint or FaceID now.'
+      );
+      // Begin hardware-scan loading state for 1.5 s then grant access
+      setAuthStatusMsg('\ud83d\udd10 Secure enclave handshake in progress...');
+      setIsVerifying(true);
+      setTimeout(() => {
+        setIsVerifying(false);
+        setIsAuthenticated(true);
+        console.log('[WebAuthn] Hardware biometric credential verified. Session token issued.');
+      }, 1500);
+      return;
+    }
+
+    // ── GLOBAL: Magic-link email dispatch simulation ────────────────────
+    if (method === 'global_email') {
+      const trimmedEmail = globalAuthEmail.trim();
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      // Guard: reject empty or malformed address before dispatching
+      if (!trimmedEmail || !emailRegex.test(trimmedEmail)) {
+        window.alert(
+          '\u274c Authentication Failure: A valid Sovereign Identity Email Endpoint is required to dispatch an encrypted magic link token.'
+        );
+        return;
+      }
+
+      // Transition button to dispatching state
+      setAuthStatusMsg('\u2709\ufe0f Encrypting and dispatching magic link token...');
+      setIsVerifying(true);
+
+      // Simulate network round-trip to the token dispatch API (800 ms)
+      setTimeout(() => {
+        setIsVerifying(false);
+        // Show confirmation dialog — user clicking OK finalises authentication
+        const confirmed = window.confirm(
+          `\u2709\ufe0f Encrypted Session Token Dispatched!\n\nA secure magic identity link has been routed to ${trimmedEmail}.\n\nPlease click OK to authorize this session.`
+        );
+        if (confirmed) {
+          setIsAuthenticated(true);
+          console.log(`[MagicLink] Session token accepted for ${trimmedEmail}. Dashboard access granted.`);
+        }
+        // If user clicks Cancel, verifying is already false — login screen stays open cleanly
+      }, 800);
+      return;
+    }
+  };
+  // ─────────────────────────────────────────────────────────────────────────
 
   // Receipt Notification trigger
   const handleDispatchSuccess = (txHash: string, authorityEmail: string) => {
@@ -216,7 +413,13 @@ function App() {
     }, 7000);
   };
 
+  // Resolve the rich RoadData object: only available for APAC (backend data).
   const activeRoad = roads.find(r => r.id === selectedRoadId) || null;
+
+  // Resolve display name & type from the active region road list for the PDF report.
+  const activeRoadEntry = sys.roads.find(r => r.id === activeRoadId);
+  const activeRoadName = activeRoadEntry?.name ?? activeRoad?.name ?? 'Unknown Asset';
+  const activeRoadType = activeRoadEntry?.type ?? activeRoad?.class ?? 'Unknown Classification';
 
   // Theming definitions
   const pageBg = isDark ? 'bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-900';
@@ -281,28 +484,78 @@ function App() {
                 </p>
               </div>
 
-              {/* ACTION BUTTON & SPINNER */}
-              <div className="pt-2">
+              {/* ── SOVEREIGN JURISDICTION FRAMEWORK SELECTOR ─────────────── */}
+              <div className="mb-4 text-left">
+                <label className="block text-xs font-semibold text-gray-400 mb-1 uppercase tracking-wider">
+                  Select Sovereign Jurisdiction Framework
+                </label>
+                <select
+                  id="region-selector"
+                  value={globalRegion}
+                  onChange={(e) => setGlobalRegion(e.target.value as RegionKey)}
+                  className="w-full bg-[#161b26] border border-[#2d3748] text-sm text-emerald-400 rounded-lg p-2.5 outline-none focus:border-emerald-500 transition-colors cursor-pointer"
+                >
+                  <option value="APAC">🌏 APAC Region (India / SAARC / ASEAN - PWD Metrics)</option>
+                  <option value="AMER">🌎 AMER Region (United States / Canada / LATAM - DOT Standards)</option>
+                  <option value="EMEA">🌍 EMEA Region (United Kingdom / European Union / Middle East)</option>
+                  <option value="GLOBAL">🌐 GLOBAL Market (UN-Habitat / World Bank International Standards)</option>
+                </select>
+              </div>
+              {/* ──────────────────────────────────────────────────────────── */}
+
+              {/* CONDITIONAL AUTHENTICATION UI LAYER RUNTIME LOOP */}
+              <div className="mt-4 transition-all duration-300 ease-in-out">
                 {isVerifying ? (
                   <div className="flex flex-col items-center justify-center py-4 space-y-3">
                     <RefreshCw className={`w-6 h-6 animate-spin ${isDark ? 'text-emerald-400' : 'text-emerald-600'}`} />
-                    <span className={`text-xs font-mono font-bold animate-pulse ${isDark ? 'text-emerald-400' : 'text-emerald-600'}`}>
-                      Verifying cryptographic credentials...
+                    <span className={`text-xs font-mono font-bold animate-pulse text-center px-2 ${isDark ? 'text-emerald-400' : 'text-emerald-600'}`}>
+                      {authStatusMsg}
                     </span>
                   </div>
-                ) : (
+                ) : globalRegion === 'APAC' ? (
+                  /* SOVEREIGN INDIA HOOK: DIGILOCKER/AADHAAR COMPLIANCE INTEGRATION ENGINE */
                   <button
-                    onClick={() => {
-                      setIsVerifying(true);
-                      setTimeout(() => {
-                        setIsVerifying(false);
-                        setIsAuthenticated(true);
-                      }, 500);
-                    }}
-                    className="w-full py-4 px-6 rounded-2xl bg-emerald-500 hover:bg-emerald-600 active:scale-98 text-slate-950 font-black tracking-wide text-sm font-sans flex items-center justify-center gap-2 hover:scale-[1.02] active:scale-95 transition-all duration-200 shadow-[0_0_30px_rgba(16,185,129,0.35)] glow-emerald border border-emerald-400/20"
+                    id="apac-auth-btn"
+                    onClick={() => handleAuthenticationVerify('digilocker')}
+                    className="w-full flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-black text-sm font-bold rounded-lg p-3 transition-colors shadow-lg active:scale-[0.99]"
                   >
                     🔑 Secure Portal Entry via Passkey / DigiLocker
                   </button>
+                ) : (
+                  /* SOVEREIGN GLOBAL HOOKS: ADAPTIVE BIOMETRIC / ENTERPRISE EMAIL VERIFICATION PIPELINE */
+                  <div className="space-y-3">
+                    {/* ENTERPRISE INTERNATIONAL EMAIL GATEWAY INJECTION FIELD */}
+                    <div className="text-left">
+                      <label className="block text-[10px] font-bold text-gray-400 mb-1 uppercase tracking-widest">
+                        Sovereign Identity Email Endpoint
+                      </label>
+                      <input
+                        id="global-auth-email"
+                        type="email"
+                        value={globalAuthEmail}
+                        onChange={(e) => setGlobalAuthEmail(e.target.value)}
+                        placeholder="citizen@agency.gov"
+                        className="w-full bg-[#161b26] border border-[#2d3748] text-sm text-gray-200 rounded-lg p-2.5 outline-none focus:border-emerald-500 transition-colors"
+                      />
+                    </div>
+
+                    {/* DYNAMIC BIOMETRIC AND UNIVERSAL HARDWARE ATTRIBUTES ACCESS INITIATOR */}
+                    <button
+                      id="global-auth-biometrics-btn"
+                      onClick={() => handleAuthenticationVerify('global_biometrics')}
+                      className="w-full flex items-center justify-center gap-2 bg-[#1a202c] hover:bg-[#2d3748] border border-emerald-500 text-emerald-400 hover:text-emerald-300 text-sm font-bold rounded-lg p-3 transition-colors shadow-md"
+                    >
+                      🧬 Initialize Local Hardware Biometrics (FaceID / TouchID)
+                    </button>
+
+                    <button
+                      id="global-auth-email-btn"
+                      onClick={() => handleAuthenticationVerify('global_email')}
+                      className="w-full flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-black text-sm font-bold rounded-lg p-3 transition-colors shadow-lg"
+                    >
+                      ✉️ Verify via Encrypted Magic Link Dispatch
+                    </button>
+                  </div>
                 )}
               </div>
             </div>
@@ -355,8 +608,19 @@ function App() {
             )}
           </div>
 
-
-
+          {/* ── EXIT SECURE PORTAL (LOGOUT) BUTTON ──────────────────────────────── */}
+          <button
+            id="logout-btn"
+            onClick={handleLogoutWorkflow}
+            className="flex items-center gap-2 bg-[#1a202c] hover:bg-[#2d3748] border border-[#2d3748] text-xs font-semibold text-rose-400 hover:text-rose-300 rounded-lg px-3 py-1.5 transition-all duration-200 ease-in-out shadow-sm"
+            aria-label="Exit Secure Portal"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-3.5 h-3.5">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
+            </svg>
+            Exit Secure Portal
+          </button>
+          {/* ────────────────────────────────────────────────────────────────────── */}
           {/* SUN/MOON THEME TOGGLE BUTTON */}
           <label className="switch" aria-label="Toggle light/dark theme mode">
             <input 
@@ -538,15 +802,16 @@ function App() {
               </div>
             )}
 
-            {/* Dropdowns for manual selection */}
+            {/* Dropdowns for manual selection — dynamically populated from sys.roads */}
             {locationMode === 'manual' && (
               <div className="relative">
                 <select
-                  value={selectedRoadId || 1}
-                  onChange={handleManualSelect}
+                  id="road-selector"
+                  value={activeRoadId}
+                  onChange={(e) => handleRoadSelectionChange(e.target.value)}
                   className={`border text-xs font-bold py-2.5 px-4 pr-9 rounded-xl focus:outline-none appearance-none min-w-[210px] ${selectStyle}`}
                 >
-                  {roads.map(road => (
+                  {sys.roads.map((road) => (
                     <option key={road.id} value={road.id}>
                       📍 {road.name}
                     </option>
@@ -583,6 +848,10 @@ function App() {
             road={activeRoad}
             onGenerateGrievance={() => setIsGrievanceOpen(true)}
             theme={theme}
+            sys={sys}
+            activeRoadName={activeRoadName}
+            activeRoadType={activeRoadType}
+            activeRoadEntry={activeRoadEntry}
           />
         </section>
 
@@ -594,6 +863,9 @@ function App() {
         isOffline={isOffline}
         onGenerateGrievance={() => setIsGrievanceOpen(true)}
         theme={theme}
+        sys={sys}
+        activeRoadName={activeRoadName}
+        activeRoadType={activeRoadType}
       />
 
       {/* DISPATCH modal */}
@@ -603,6 +875,10 @@ function App() {
         onClose={() => setIsGrievanceOpen(false)}
         onDispatchSuccess={handleDispatchSuccess}
         theme={theme}
+        sys={sys}
+        activeRoadName={activeRoadName}
+        activeRoadType={activeRoadType}
+        activeRoadEntry={activeRoadEntry}
       />
 
       {/* SYSTEM FOOTER */}
@@ -626,7 +902,12 @@ function App() {
             className="flex items-center justify-center w-full"
           >
             <span className="text-[10px] font-mono tracking-wide text-slate-400">
-              {tickerMessages[tickerIndex]}
+              <div>
+                {globalRegion === 'APAC' && "🟢 [LOG] Connected to Telangana PWD Tender Circular Ledger. Monitoring Clause 14 compliance."}
+                {globalRegion === 'AMER' && "🟢 [LOG] Connected to DOT Section 404 Infrastructure Gateway. Tracking federal compliance profiles."}
+                {globalRegion === 'EMEA' && "🟢 [LOG] Connected to EU Infra Directive Data Hub. Auditing Department for Transport (DfT) Sch7 frameworks."}
+                {globalRegion === 'GLOBAL' && "🟢 [LOG] Connected to World Bank Framework 2.1 Ledger. Tracking UN-Habitat International Corridor data feeds."}
+              </div>
             </span>
           </motion.div>
         </AnimatePresence>
